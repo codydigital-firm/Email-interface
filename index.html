@@ -313,7 +313,7 @@ Is there anything in the room that might help identify your location?
 
 I'm going to try to help you.
 
-- Northstar Support`
+- Henry`
 },
 {
   delay: 25000,
@@ -355,8 +355,8 @@ function renderMessage(text, sent = false) {
   const container = document.createElement("div");
   container.className = "message";
 
-  const sender = sent ? "You" : "Northstar Support";
-  const email = sent ? "me" : "support@northstar-mail.com";
+  const sender = sent ? "You" : "Henry C.";
+  const email = sent ? "me" : "henry.c@gmail.com";
   const initial = sent ? "E" : "N";
 
   container.innerHTML = `
@@ -411,9 +411,14 @@ function sendMessage() {
   }
 }
 
-// First email appears on startup.
-receiveMessage();
+document.addEventListener("keydown", (event) => {
 
+  if (event.key === "F8") {
+    receiveMessage();
+  }
+
+});
+  
 </script>
 </body>
 </html>
