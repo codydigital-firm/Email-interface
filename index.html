@@ -271,7 +271,7 @@ textarea {
 
   <div class="compose-content">
     <div class="to">
-      To: <strong>support@northstar-mail.com</strong>
+      To: <strong>henry.c@gmail.com</strong>
     </div>
 
     <textarea id="replyText"
@@ -286,11 +286,11 @@ textarea {
 <script>
 
 // Predetermined incoming messages.
-// Edit the text and timing to fit your screenplay.
+// F8 manually triggers each new email.
 
 const incoming = [
+
 {
-  delay: 0,
   text: `Hello,
 
 I'm not sure if this is the right person to contact, but I need help.
@@ -301,8 +301,8 @@ Please respond.
 
 - Eli`
 },
+
 {
-  delay: 12000,
   text: `Hi Eli,
 
 I received your message.
@@ -315,8 +315,8 @@ I'm going to try to help you.
 
 - Henry`
 },
+
 {
-  delay: 25000,
   text: `Eli,
 
 I've looked into your situation.
@@ -329,16 +329,16 @@ Have you tried opening the door?
 
 Please be honest with me.`
 },
+
 {
-  delay: 40000,
   text: `You don't need to keep asking me to call someone.
 
 I understand that you're frightened.
 
 Let's work through this together.`
 },
+
 {
-  delay: 55000,
   text: `Eli,
 
 You said you were alone.
@@ -347,17 +347,22 @@ I know.
 
 That's why we're having this conversation.`
 }
+
 ];
 
 let messageIndex = 0;
 
+
+// Render an email.
+
 function renderMessage(text, sent = false) {
+
   const container = document.createElement("div");
   container.className = "message";
 
-  const sender = sent ? "You" : "Henry C.";
+  const sender = sent ? "Eli" : "Henry C.";
   const email = sent ? "me" : "henry.c@gmail.com";
-  const initial = sent ? "E" : "N";
+  const initial = sent ? "E" : "H";
 
   container.innerHTML = `
     <div class="sender">
@@ -377,15 +382,26 @@ function renderMessage(text, sent = false) {
   `;
 
   container.querySelector(".body").textContent = text;
+
   document.getElementById("messages").appendChild(container);
+
 }
 
+
+// Reveal next predetermined email.
+
 function receiveMessage() {
+
   if (messageIndex >= incoming.length) return;
 
   renderMessage(incoming[messageIndex].text);
+
   messageIndex++;
+
 }
+
+
+// Compose window.
 
 function openCompose() {
   document.getElementById("composeWindow").style.display = "block";
@@ -395,30 +411,46 @@ function closeCompose() {
   document.getElementById("composeWindow").style.display = "none";
 }
 
+
+// Send Eli's reply.
+// Sending does NOT trigger an incoming email.
+
 function sendMessage() {
+
   const field = document.getElementById("replyText");
   const text = field.value.trim();
 
   if (!text) return;
 
   renderMessage(text, true);
+
   field.value = "";
+
   closeCompose();
 
-  // Advance to the next predetermined response.
-  if (messageIndex < incoming.length) {
-    setTimeout(receiveMessage, 2500);
-  }
 }
+
+
+// MANUAL DIRECTOR CONTROL
+// Press F8 to trigger the next incoming email.
 
 document.addEventListener("keydown", (event) => {
 
   if (event.key === "F8") {
+
+    event.preventDefault();
+
     receiveMessage();
+
   }
 
 });
-  
+
+
+// First email appears immediately.
+
+receiveMessage();
+
 </script>
 </body>
 </html>
