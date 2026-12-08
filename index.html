@@ -7,9 +7,7 @@
 <title>Mail - Inbox</title>
 
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -68,6 +66,7 @@ header {
   padding: 12px 24px;
   border-radius: 0 20px 20px 0;
   font-size: 14px;
+  cursor: pointer;
 }
 
 .nav.active {
@@ -93,9 +92,7 @@ main {
   border-bottom: 1px solid #eee;
 }
 
-.toolbar span {
-  cursor: pointer;
-}
+.toolbar span { cursor: pointer; }
 
 .subject {
   font-size: 23px;
@@ -126,9 +123,7 @@ main {
   font-weight: bold;
 }
 
-.sender-info {
-  font-size: 14px;
-}
+.sender-info { font-size: 14px; }
 
 .sender-info small {
   display: block;
@@ -148,27 +143,16 @@ main {
   line-height: 1.65;
   font-size: 14px;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
-.actions {
-  margin: 20px 0 0 52px;
+.message-meta {
+  margin: -8px 0 14px 52px;
+  color: #777;
+  font-size: 12px;
 }
 
-button {
-  font-family: inherit;
-}
-
-.reply {
-  padding: 9px 22px;
-  border: 1px solid #dadce0;
-  background: white;
-  border-radius: 20px;
-  cursor: pointer;
-}
-
-.reply:hover {
-  background: #f5f7f8;
-}
+button { font-family: inherit; }
 
 #composeWindow {
   display: none;
@@ -190,15 +174,27 @@ button {
   justify-content: space-between;
 }
 
-.compose-content {
-  padding: 16px;
-}
+.compose-content { padding: 16px; }
 
-.to {
+.field-row {
   border-bottom: 1px solid #eee;
-  padding: 10px 0;
+  padding: 11px 0;
   font-size: 14px;
   color: #555;
+}
+
+.field-row strong {
+  color: #202124;
+  font-weight: normal;
+}
+
+#subjectInput {
+  width: 100%;
+  border: none;
+  border-bottom: 1px solid #eee;
+  outline: none;
+  padding: 12px 0;
+  font: 14px Arial;
 }
 
 textarea {
@@ -220,6 +216,19 @@ textarea {
   cursor: pointer;
 }
 
+.empty {
+  text-align: center;
+  color: #888;
+  margin-top: 130px;
+  font-size: 14px;
+}
+
+.empty-icon {
+  font-size: 35px;
+  margin-bottom: 15px;
+  color: #aaa;
+}
+
 @media(max-width:700px) {
   .sidebar { width: 90px; }
   .search { margin-left: 0; width: 50%; }
@@ -239,60 +248,94 @@ textarea {
 <div class="layout">
 
   <aside class="sidebar">
+
     <button class="compose" onclick="openCompose()">
       + Compose
     </button>
-    <div class="nav active">▣ Inbox (1)</div>
+
+    <div class="nav active">▣ Inbox</div>
     <div class="nav">☆ Starred</div>
     <div class="nav">◷ Snoozed</div>
     <div class="nav">▤ Sent</div>
     <div class="nav">▣ Drafts</div>
+
   </aside>
 
   <main>
+
     <div class="toolbar">
       <span>☐</span>
       <span>↻</span>
       <span>⋮</span>
     </div>
 
-    <h1 class="subject">Help</h1>
+    <h1 class="subject" id="mainSubject">Inbox</h1>
+
+    <div id="emptyState" class="empty">
+      <div class="empty-icon">✉</div>
+      No messages
+    </div>
 
     <div id="messages"></div>
 
   </main>
+
 </div>
 
+
+<!-- COMPOSE WINDOW -->
+
 <div id="composeWindow">
+
   <div class="compose-header">
     New message
     <span onclick="closeCompose()" style="cursor:pointer">✕</span>
   </div>
 
   <div class="compose-content">
-    <div class="to">
+
+    <div class="field-row">
+      From: <strong>edward.h@gmail.com</strong>
+    </div>
+
+    <div class="field-row">
       To: <strong>henry.c@gmail.com</strong>
     </div>
 
-    <textarea id="replyText"
-      placeholder="Write your message..."></textarea>
+    <input
+      id="subjectInput"
+      placeholder="Subject"
+      type="text"
+    >
+
+    <textarea
+      id="replyText"
+      placeholder="Write your message..."
+    ></textarea>
 
     <button class="send" onclick="sendMessage()">
       Send
     </button>
+
   </div>
+
 </div>
+
 
 <script>
 
-// Predetermined incoming messages.
-// F8 manually triggers each new email.
+// ==================================
+// PREDETERMINED INCOMING EMAILS
+// ==================================
+
+// These are ALL from Henry.
+// Press F8 to reveal the next one.
 
 const incoming = [
 
-
 {
-  text: `Hi Eli,
+  subject: "Re: Help",
+  text: `Hi Edward,
 
 I received your message.
 
@@ -306,7 +349,8 @@ I'm going to try to help you.
 },
 
 {
-  text: `Eli,
+  subject: "Re: Help",
+  text: `Edward,
 
 I've looked into your situation.
 
@@ -320,6 +364,7 @@ Please be honest with me.`
 },
 
 {
+  subject: "Re: Help",
   text: `You don't need to keep asking me to call someone.
 
 I understand that you're frightened.
@@ -328,7 +373,8 @@ Let's work through this together.`
 },
 
 {
-  text: `Eli,
+  subject: "Re: Help",
+  text: `Edward,
 
 You said you were alone.
 
@@ -339,89 +385,151 @@ That's why we're having this conversation.`
 
 ];
 
+
+// ==================================
+// EMAIL SYSTEM
+// ==================================
+
 let messageIndex = 0;
+let hasMessages = false;
 
 
 // Render an email.
 
-function renderMessage(text, sent = false) {
+function renderMessage(text, sent = false, subject = "Help") {
 
   const container = document.createElement("div");
   container.className = "message";
 
-  const sender = sent ? "Eli" : "Henry C.";
-  const email = sent ? "me" : "henry.c@gmail.com";
+  const sender = sent ? "Edward H." : "Henry C.";
+
+  const email = sent
+    ? "edward.h@gmail.com"
+    : "henry.c@gmail.com";
+
   const initial = sent ? "E" : "H";
 
   container.innerHTML = `
+
     <div class="sender">
+
       <div class="avatar">${initial}</div>
+
       <div class="sender-info">
         <strong>${sender}</strong>
         <small>${email}</small>
       </div>
+
       <div class="date">
         ${new Date().toLocaleTimeString([], {
           hour: "2-digit",
           minute: "2-digit"
         })}
       </div>
+
     </div>
+
+    <div class="message-meta">
+      ${sent
+        ? "To: Henry C. &lt;henry.c@gmail.com&gt;"
+        : "To: Edward H. &lt;edward.h@gmail.com&gt;"
+      }
+    </div>
+
     <div class="body"></div>
+
   `;
 
-  container.querySelector(".body").textContent = text;
+  container.querySelector(".body").textContent =
+    text;
 
   document.getElementById("messages").appendChild(container);
+
+  document.getElementById("emptyState").style.display =
+    "none";
+
+  if (!hasMessages) {
+    hasMessages = true;
+    document.getElementById("mainSubject").textContent =
+      subject || "No subject";
+  }
 
 }
 
 
-// Reveal next predetermined email.
+// ==================================
+// INCOMING EMAILS
+// ==================================
 
 function receiveMessage() {
 
   if (messageIndex >= incoming.length) return;
 
-  renderMessage(incoming[messageIndex].text);
+  const email = incoming[messageIndex];
+
+  renderMessage(
+    email.text,
+    false,
+    email.subject
+  );
 
   messageIndex++;
 
 }
 
 
-// Compose window.
+// ==================================
+// COMPOSE WINDOW
+// ==================================
 
 function openCompose() {
-  document.getElementById("composeWindow").style.display = "block";
+
+  document.getElementById("composeWindow").style.display =
+    "block";
+
 }
 
 function closeCompose() {
-  document.getElementById("composeWindow").style.display = "none";
+
+  document.getElementById("composeWindow").style.display =
+    "none";
+
 }
 
 
-// Send Eli's reply.
-// Sending does NOT trigger an incoming email.
+// ==================================
+// SEND EMAIL
+// ==================================
 
 function sendMessage() {
 
   const field = document.getElementById("replyText");
+  const subjectField = document.getElementById("subjectInput");
+
   const text = field.value.trim();
+  const subject = subjectField.value.trim() || "No subject";
 
   if (!text) return;
 
-  renderMessage(text, true);
+  renderMessage(text, true, subject);
 
   field.value = "";
+  subjectField.value = "";
 
   closeCompose();
+
+  // Sending never triggers an incoming response.
+  // Henry's emails are controlled exclusively by F8.
 
 }
 
 
-// MANUAL DIRECTOR CONTROL
-// Press F8 to trigger the next incoming email.
+// ==================================
+// DIRECTOR CONTROL
+// ==================================
+
+// Press F8 to manually trigger the next email.
+// No automatic timers.
 
 document.addEventListener("keydown", (event) => {
 
@@ -435,11 +543,7 @@ document.addEventListener("keydown", (event) => {
 
 });
 
-
-// First email appears immediately.
-
-receiveMessage();
-
 </script>
+
 </body>
 </html>
