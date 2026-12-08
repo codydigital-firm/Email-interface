@@ -1,161 +1,419 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RELAY_MAIL // TERMINAL 04</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mail - Inbox</title>
+
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace; }
-  body { background: #0d0f12; color: #e2e8f0; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
-  
-  /* Top System Bar */
-  .topbar { background: #14171c; border-bottom: 1px solid #262b34; padding: 10px 18px; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #94a3b8; }
-  .status-dot { display: inline-block; width: 8px; height: 8px; background: #ef4444; border-radius: 50%; margin-right: 8px; box-shadow: 0 0 6px #ef4444; }
-  .restricted { color: #f87171; letter-spacing: 0.5px; }
+* {
+  box-sizing: border-box;
+}
 
-  /* Main Layout */
-  .main { display: flex; flex: 1; overflow: hidden; }
-  
-  /* Sidebar */
-  .sidebar { width: 220px; background: #111318; border-right: 1px solid #262b34; padding: 16px; display: flex; flex-direction: column; justify-content: space-between; }
-  .nav-item { padding: 10px 12px; border-radius: 6px; font-size: 13px; margin-bottom: 6px; cursor: pointer; color: #94a3b8; }
-  .nav-item.active { background: #1e242d; color: #f8fafc; font-weight: 600; }
-  .nav-item.locked { opacity: 0.4; cursor: not-allowed; }
-  .account-box { font-size: 11px; color: #64748b; border-top: 1px solid #262b34; padding-top: 12px; }
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f1f3f4;
+  color: #202124;
+}
 
-  /* Thread Area */
-  .thread-container { flex: 1; display: flex; flex-direction: column; background: #0d0f12; }
-  .thread-header { padding: 16px 24px; border-bottom: 1px solid #262b34; display: flex; justify-content: space-between; align-items: center; }
-  .thread-title { font-size: 16px; font-weight: 600; }
-  .thread-sub { font-size: 12px; color: #64748b; margin-top: 3px; }
-  
-  .messages { flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
-  .msg { max-width: 75%; padding: 14px 18px; border-radius: 8px; font-size: 14px; line-height: 1.5; border: 1px solid #262b34; }
-  .msg.sent { align-self: flex-end; background: #182232; border-color: #2b3c56; }
-  .msg.received { align-self: flex-start; background: #15181e; }
-  .msg-meta { font-size: 11px; color: #64748b; margin-bottom: 6px; display: flex; justify-content: space-between; gap: 20px; }
-  
-  .typing-indicator { font-size: 12px; color: #64748b; font-style: italic; padding: 0 24px 8px; height: 22px; }
+header {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+  gap: 16px;
+}
 
-  /* Composer */
-  .composer { border-top: 1px solid #262b34; padding: 16px 24px; background: #111318; display: flex; gap: 12px; }
-  textarea { flex: 1; background: #0d0f12; border: 1px solid #2d3440; border-radius: 6px; color: #f8fafc; padding: 12px; font-size: 14px; resize: none; height: 64px; outline: none; }
-  textarea:focus { border-color: #475569; }
-  button { background: #e2e8f0; color: #0d0f12; border: none; border-radius: 6px; padding: 0 20px; font-weight: 600; font-size: 13px; cursor: pointer; }
-  button:hover { background: #ffffff; }
+.logo {
+  font-size: 21px;
+  font-weight: 600;
+  color: #4285f4;
+}
 
-  /* Toast Error */
-  .toast { position: fixed; top: 48px; right: 20px; background: #2a1215; border: 1px solid #7f1d1d; color: #fca5a5; padding: 10px 16px; border-radius: 6px; font-size: 12px; display: none; }
+.search {
+  margin-left: 60px;
+  width: 45%;
+  padding: 12px 18px;
+  border-radius: 8px;
+  background: #f1f3f4;
+  color: #777;
+  border: none;
+}
+
+.layout {
+  display: flex;
+  height: calc(100vh - 64px);
+}
+
+.sidebar {
+  width: 230px;
+  padding: 24px 12px;
+}
+
+.compose {
+  background: #c2e7ff;
+  border: none;
+  padding: 15px 24px;
+  border-radius: 15px;
+  margin: 0 10px 24px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.nav {
+  padding: 12px 24px;
+  border-radius: 0 20px 20px 0;
+  font-size: 14px;
+}
+
+.nav.active {
+  background: #d3e3fd;
+  font-weight: bold;
+}
+
+main {
+  background: white;
+  flex: 1;
+  margin: 12px 18px 0 0;
+  border-radius: 12px 12px 0 0;
+  overflow-y: auto;
+  padding: 28px;
+}
+
+.toolbar {
+  display: flex;
+  gap: 25px;
+  color: #666;
+  font-size: 14px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #eee;
+}
+
+.toolbar span {
+  cursor: pointer;
+}
+
+.subject {
+  font-size: 23px;
+  margin: 30px 0 24px;
+}
+
+.message {
+  padding: 22px 0;
+  border-bottom: 1px solid #eee;
+}
+
+.sender {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+
+.avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #5f6368;
+  color: white;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-weight: bold;
+}
+
+.sender-info {
+  font-size: 14px;
+}
+
+.sender-info small {
+  display: block;
+  color: #777;
+  margin-top: 4px;
+}
+
+.date {
+  margin-left: auto;
+  font-size: 12px;
+  color: #888;
+}
+
+.body {
+  margin-left: 52px;
+  max-width: 750px;
+  line-height: 1.65;
+  font-size: 14px;
+  white-space: pre-wrap;
+}
+
+.actions {
+  margin: 20px 0 0 52px;
+}
+
+button {
+  font-family: inherit;
+}
+
+.reply {
+  padding: 9px 22px;
+  border: 1px solid #dadce0;
+  background: white;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+.reply:hover {
+  background: #f5f7f8;
+}
+
+#composeWindow {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  right: 35px;
+  width: 480px;
+  background: white;
+  box-shadow: 0 0 18px #0003;
+  border-radius: 9px 9px 0 0;
+  z-index: 10;
+}
+
+.compose-header {
+  background: #f2f6fc;
+  padding: 14px;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-between;
+}
+
+.compose-content {
+  padding: 16px;
+}
+
+.to {
+  border-bottom: 1px solid #eee;
+  padding: 10px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+textarea {
+  border: none;
+  outline: none;
+  resize: none;
+  width: 100%;
+  height: 170px;
+  margin-top: 18px;
+  font: 14px Arial;
+}
+
+.send {
+  background: #0b57d0;
+  color: white;
+  padding: 10px 25px;
+  border: none;
+  border-radius: 18px;
+  cursor: pointer;
+}
+
+@media(max-width:700px) {
+  .sidebar { width: 90px; }
+  .search { margin-left: 0; width: 50%; }
+  main { padding: 15px; }
+  #composeWindow { width: 95%; right: 2.5%; }
+}
 </style>
 </head>
+
 <body>
 
-<div class="topbar">
-  <div><span class="status-dot"></span><span class="restricted">LOCAL NODE ONLY // NO EXTERNAL INTERNET</span></div>
-  <div id="clock">02:14 AM</div>
+<header>
+  <div class="logo">Mail</div>
+  <input class="search" placeholder="Search mail" disabled>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <button class="compose" onclick="openCompose()">
+      + Compose
+    </button>
+    <div class="nav active">▣ Inbox (1)</div>
+    <div class="nav">☆ Starred</div>
+    <div class="nav">◷ Snoozed</div>
+    <div class="nav">▤ Sent</div>
+    <div class="nav">▣ Drafts</div>
+  </aside>
+
+  <main>
+    <div class="toolbar">
+      <span>☐</span>
+      <span>↻</span>
+      <span>⋮</span>
+    </div>
+
+    <h1 class="subject">Help</h1>
+
+    <div id="messages"></div>
+
+  </main>
 </div>
 
-<div class="toast" id="toast">ERROR 403: External addresses blocked on this terminal.</div>
-
-<div class="main">
-  <div class="sidebar">
-    <div>
-      <div class="nav-item active">Inbox (1)</div>
-      <div class="nav-item locked" onclick="showError()">Sent</div>
-      <div class="nav-item locked" onclick="showError()">Contacts</div>
-      <div class="nav-item locked" onclick="showError()">Network Settings</div>
-    </div>
-    <div class="account-box">
-      SIGNED IN AS:<br>
-      <strong style="color:#cbd5e1;">unit_04@relay-node.org</strong>
-    </div>
+<div id="composeWindow">
+  <div class="compose-header">
+    New message
+    <span onclick="closeCompose()" style="cursor:pointer">✕</span>
   </div>
 
-  <div class="thread-container">
-    <div class="thread-header">
-      <div>
-        <div class="thread-title">RE: Terminal 04 Connection</div>
-        <div class="thread-sub">Participant: <strong>admin.desk@relay-node.org</strong></div>
-      </div>
-      <div style="font-size:11px; color:#64748b;">ENCRYPTED // LOCALHOST</div>
+  <div class="compose-content">
+    <div class="to">
+      To: <strong>support@northstar-mail.com</strong>
     </div>
 
-    <div class="messages" id="messages">
-      <div class="msg received">
-        <div class="msg-meta"><span>admin.desk@relay-node.org</span><span>02:11 AM</span></div>
-        <div>Terminal 04 active. State your name and describe your surroundings.</div>
-      </div>
-    </div>
+    <textarea id="replyText"
+      placeholder="Write your message..."></textarea>
 
-    <div class="typing-indicator" id="typing"></div>
-
-    <div class="composer">
-      <textarea id="input" placeholder="Write a reply to admin.desk@relay-node.org..."></textarea>
-      <button onclick="sendMessage()">SEND</button>
-    </div>
+    <button class="send" onclick="sendMessage()">
+      Send
+    </button>
   </div>
 </div>
 
 <script>
-  const messagesEl = document.getElementById('messages');
-  const inputEl = document.getElementById('input');
-  const typingEl = document.getElementById('typing');
 
-  // Customize your scripted captor replies here (triggered by keys 1, 2, 3)
-  const scriptedReplies = {
-    '1': "Stay calm. The door is on a magnetic timer. Tell me if the vent near the ceiling is open.",
-    '2': "Do not try to force the keypad. You'll trigger a full lockdown. Step back from the red light.",
-    '3': "You never mentioned the red light, did you? Look closely at the glass above the door."
-  };
+// Predetermined incoming messages.
+// Edit the text and timing to fit your screenplay.
 
-  function getTime() {
-    const now = new Date();
-    return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+const incoming = [
+{
+  delay: 0,
+  text: `Hello,
+
+I'm not sure if this is the right person to contact, but I need help.
+
+I've been locked in a room. I don't know where I am. There's a computer here, and this is the only email address I can find.
+
+Please respond.
+
+- Eli`
+},
+{
+  delay: 12000,
+  text: `Hi Eli,
+
+I received your message.
+
+First, try to remain calm. Do you know who put you there?
+
+Is there anything in the room that might help identify your location?
+
+I'm going to try to help you.
+
+- Northstar Support`
+},
+{
+  delay: 25000,
+  text: `Eli,
+
+I've looked into your situation.
+
+I need you to answer a few questions before we proceed.
+
+Are you alone?
+
+Have you tried opening the door?
+
+Please be honest with me.`
+},
+{
+  delay: 40000,
+  text: `You don't need to keep asking me to call someone.
+
+I understand that you're frightened.
+
+Let's work through this together.`
+},
+{
+  delay: 55000,
+  text: `Eli,
+
+You said you were alone.
+
+I know.
+
+That's why we're having this conversation.`
+}
+];
+
+let messageIndex = 0;
+
+function renderMessage(text, sent = false) {
+  const container = document.createElement("div");
+  container.className = "message";
+
+  const sender = sent ? "You" : "Northstar Support";
+  const email = sent ? "me" : "support@northstar-mail.com";
+  const initial = sent ? "E" : "N";
+
+  container.innerHTML = `
+    <div class="sender">
+      <div class="avatar">${initial}</div>
+      <div class="sender-info">
+        <strong>${sender}</strong>
+        <small>${email}</small>
+      </div>
+      <div class="date">
+        ${new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        })}
+      </div>
+    </div>
+    <div class="body"></div>
+  `;
+
+  container.querySelector(".body").textContent = text;
+  document.getElementById("messages").appendChild(container);
+}
+
+function receiveMessage() {
+  if (messageIndex >= incoming.length) return;
+
+  renderMessage(incoming[messageIndex].text);
+  messageIndex++;
+}
+
+function openCompose() {
+  document.getElementById("composeWindow").style.display = "block";
+}
+
+function closeCompose() {
+  document.getElementById("composeWindow").style.display = "none";
+}
+
+function sendMessage() {
+  const field = document.getElementById("replyText");
+  const text = field.value.trim();
+
+  if (!text) return;
+
+  renderMessage(text, true);
+  field.value = "";
+  closeCompose();
+
+  // Advance to the next predetermined response.
+  if (messageIndex < incoming.length) {
+    setTimeout(receiveMessage, 2500);
   }
+}
 
-  function addMessage(sender, text, type) {
-    const div = document.createElement('div');
-    div.className = `msg ${type}`;
-    div.innerHTML = `<div class="msg-meta"><span>${sender}</span><span>${getTime()}</span></div><div>${text}</div>`;
-    messagesEl.appendChild(div);
-    messagesEl.scrollTop = messagesEl.scrollHeight;
-  }
+// First email appears on startup.
+receiveMessage();
 
-  function sendMessage() {
-    const text = inputEl.value.trim();
-    if (!text) return;
-    addMessage('unit_04@relay-node.org', text, 'sent');
-    inputEl.value = '';
-  }
-
-  function triggerReply(key) {
-    if (!scriptedReplies[key]) return;
-    typingEl.textContent = "admin.desk@relay-node.org is typing...";
-    setTimeout(() => {
-      typingEl.textContent = "";
-      addMessage('admin.desk@relay-node.org', scriptedReplies[key], 'received');
-    }, 2200);
-  }
-
-  function showError() {
-    const toast = document.getElementById('toast');
-    toast.style.display = 'block';
-    setTimeout(() => toast.style.display = 'none', 2500);
-  }
-
-  // Enter sends message; Shift+Enter makes new line
-  inputEl.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      sendMessage();
-    }
-  });
-
-  // Press 1, 2, or 3 when not typing in the box to trigger captor replies
-  document.addEventListener('keydown', (e) => {
-    if (document.activeElement !== inputEl && scriptedReplies[e.key]) {
-      triggerReply(e.key);
-    }
-  });
 </script>
 </body>
 </html>
