@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,9 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mail - Inbox</title>
 <style>
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
@@ -92,9 +91,7 @@ main {
   border-bottom: 1px solid #eee;
 }
 
-.toolbar span {
-  cursor: pointer;
-}
+.toolbar span { cursor: pointer; }
 
 .subject {
   font-size: 23px;
@@ -125,9 +122,7 @@ main {
   font-weight: bold;
 }
 
-.sender-info {
-  font-size: 14px;
-}
+.sender-info { font-size: 14px; }
 
 .sender-info small {
   display: block;
@@ -156,8 +151,22 @@ main {
   font-size: 12px;
 }
 
-button {
-  font-family: inherit;
+button { font-family: inherit; }
+
+.reply {
+  margin: 18px 0 0 52px;
+  padding: 8px 19px;
+  border: 1px solid #dadce0;
+  border-radius: 20px;
+  background: white;
+  color: #5f6368;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.reply:hover {
+  background: #f6f8fc;
+  border-color: #aaa;
 }
 
 #composeWindow {
@@ -180,9 +189,7 @@ button {
   justify-content: space-between;
 }
 
-.compose-content {
-  padding: 16px;
-}
+.compose-content { padding: 16px; }
 
 .field-row {
   border-bottom: 1px solid #eee;
@@ -241,7 +248,10 @@ textarea {
   .sidebar { width: 90px; }
   .search { margin-left: 0; width: 50%; }
   main { padding: 15px; }
-  #composeWindow { width: 95%; right: 2.5%; }
+  #composeWindow {
+    width: 95%;
+    right: 2.5%;
+  }
 }
 </style>
 </head>
@@ -254,7 +264,7 @@ textarea {
 
 <div class="layout">
   <aside class="sidebar">
-    <button class="compose" onclick="openCompose()"> + Compose </button>
+    <button class="compose" onclick="openCompose()">+ Compose</button>
     <div class="nav active">▣ Inbox</div>
     <div class="nav">☆ Starred</div>
     <div class="nav">◷ Snoozed</div>
@@ -268,11 +278,14 @@ textarea {
       <span>↻</span>
       <span>⋮</span>
     </div>
+
     <h1 class="subject" id="mainSubject">Inbox</h1>
+
     <div id="emptyState" class="empty">
       <div class="empty-icon">✉</div>
       No messages
     </div>
+
     <div id="messages"></div>
   </main>
 </div>
@@ -283,23 +296,30 @@ textarea {
     New message
     <span onclick="closeCompose()" style="cursor:pointer">✕</span>
   </div>
+
   <div class="compose-content">
     <div class="field-row">
       From: <strong>edward.h@gmail.com</strong>
     </div>
+
     <div class="field-row">
       To: <strong>henry.c@gmail.com</strong>
     </div>
+
     <input id="subjectInput" placeholder="Subject" type="text">
+
     <textarea id="replyText" placeholder="Write your message..."></textarea>
-    <button class="send" onclick="sendMessage()"> Send </button>
+
+    <button class="send" onclick="sendMessage()">Send</button>
   </div>
 </div>
 
 <script>
+
 // ==================================
 // PREDETERMINED INCOMING EMAILS
 // ==================================
+
 const incoming = [
   {
     subject: "Re: Help",
@@ -312,16 +332,28 @@ const incoming = [
   {
     subject: "Re: Help",
     text: "I said to be honest with me.,, Edward,. Check the mattress.''''"
+  },
+  {
+    subject: "Re: Help",
+    text: `There you are, Edward.
+
+I was beginning to think you wouldn't remember.
+
+You can stop looking for the door now.
+
+You know where you are.`
   }
 ];
 
 // ==================================
 // EMAIL SYSTEM
 // ==================================
+
 let messageIndex = 0;
 let hasMessages = false;
 
 function renderMessage(text, sent = false, subject = "Help") {
+
   const container = document.createElement("div");
   container.className = "message";
 
@@ -332,59 +364,109 @@ function renderMessage(text, sent = false, subject = "Help") {
   container.innerHTML = `
     <div class="sender">
       <div class="avatar">${initial}</div>
+
       <div class="sender-info">
         <strong>${sender}</strong>
         <small>${email}</small>
       </div>
+
       <div class="date">
-        ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
+        ${new Date().toLocaleTimeString([], {
+          hour: "2-digit",
+          minute: "2-digit"
+        })}
       </div>
     </div>
+
     <div class="message-meta">
-      ${sent ? "To: Henry C. &lt;henry.c@gmail.com&gt;" : "To: Edward H. &lt;edward.h@gmail.com&gt;"}
+      ${sent
+        ? "To: Henry C. &lt;henry.c@gmail.com&gt;"
+        : "To: Edward H. &lt;edward.h@gmail.com&gt;"}
     </div>
+
     <div class="body"></div>
+
+    ${sent ? "" : '<button class="reply">↶ Reply</button>'}
   `;
 
   container.querySelector(".body").textContent = text;
+
+  // Reply button
+  if (!sent) {
+    container.querySelector(".reply").addEventListener("click", () => {
+      openReply(subject);
+    });
+  }
+
   document.getElementById("messages").appendChild(container);
+
   document.getElementById("emptyState").style.display = "none";
 
   if (!hasMessages) {
     hasMessages = true;
-    document.getElementById("mainSubject").textContent = subject || "No subject";
+    document.getElementById("mainSubject").textContent =
+      subject || "No subject";
   }
 }
 
 // ==================================
 // INCOMING EMAILS
 // ==================================
+
 function receiveMessage() {
+
   if (messageIndex >= incoming.length) return;
+
   const email = incoming[messageIndex];
+
   renderMessage(email.text, false, email.subject);
+
   messageIndex++;
 }
 
 // ==================================
 // COMPOSE WINDOW
 // ==================================
+
 function openCompose() {
+
   document.getElementById("composeWindow").style.display = "block";
+
+  document.getElementById("subjectInput").value = "";
+
+  document.getElementById("replyText").value = "";
+
+  document.getElementById("subjectInput").focus();
+}
+
+function openReply(subject) {
+
+  document.getElementById("composeWindow").style.display = "block";
+
+  document.getElementById("subjectInput").value =
+    subject.startsWith("Re:") ? subject : "Re: " + subject;
+
+  document.getElementById("replyText").value = "";
+
+  document.getElementById("replyText").focus();
 }
 
 function closeCompose() {
+
   document.getElementById("composeWindow").style.display = "none";
 }
 
 // ==================================
 // SEND EMAIL
 // ==================================
+
 function sendMessage() {
+
   const field = document.getElementById("replyText");
   const subjectField = document.getElementById("subjectInput");
 
   const text = field.value.trim();
+
   const subject = subjectField.value.trim() || "No subject";
 
   if (!text) return;
@@ -393,25 +475,30 @@ function sendMessage() {
 
   field.value = "";
   subjectField.value = "";
+
   closeCompose();
 }
 
 // ==================================
 // DIRECTOR CONTROL
 // ==================================
+
 document.addEventListener("keydown", (event) => {
-  // Triggers on F8 (whether pressed alone or via Fn+F8)
-  // Also catches MediaPlayPause in case Fn+F8 acts as a media key
+
   if (
-    event.key === "F8" || 
-    event.code === "F8" || 
+    event.key === "F8" ||
+    event.code === "F8" ||
     event.key === "MediaPlayPause" ||
-    (event.ctrlKey && event.shiftKey && event.key === "Enter") // Silent backup shortcut
+    (event.ctrlKey && event.shiftKey && event.key === "Enter")
   ) {
+
     event.preventDefault();
+
     receiveMessage();
   }
+
 });
+
 </script>
 
 </body>
